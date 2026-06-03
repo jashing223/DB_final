@@ -66,11 +66,7 @@ AFTER INSERT ON Treatment_Details
 FOR EACH ROW
 BEGIN
     UPDATE Invoices 
-    SET Total_Billed = (
-        SELECT COALESCE(SUM(Historical_Price * Numeric_Value), 0)
-        FROM Treatment_Details
-        WHERE Record_ID = NEW.Record_ID
-    )
+    SET Total_Billed = COALESCE(Total_Billed, 0) + (NEW.Historical_Price * NEW.Numeric_Value)
     WHERE Record_ID = NEW.Record_ID;
 END$$
 
@@ -82,11 +78,7 @@ AFTER UPDATE ON Treatment_Details
 FOR EACH ROW
 BEGIN
     UPDATE Invoices 
-    SET Total_Billed = (
-        SELECT COALESCE(SUM(Historical_Price * Numeric_Value), 0)
-        FROM Treatment_Details
-        WHERE Record_ID = NEW.Record_ID
-    )
+    SET Total_Billed = COALESCE(Total_Billed, 0) - (OLD.Historical_Price * OLD.Numeric_Value) + (NEW.Historical_Price * NEW.Numeric_Value)
     WHERE Record_ID = NEW.Record_ID;
 END$$
 
@@ -98,11 +90,7 @@ AFTER DELETE ON Treatment_Details
 FOR EACH ROW
 BEGIN
     UPDATE Invoices 
-    SET Total_Billed = (
-        SELECT COALESCE(SUM(Historical_Price * Numeric_Value), 0)
-        FROM Treatment_Details
-        WHERE Record_ID = OLD.Record_ID
-    )
+    SET Total_Billed = COALESCE(Total_Billed, 0) - (OLD.Historical_Price * OLD.Numeric_Value)
     WHERE Record_ID = OLD.Record_ID;
 END$$
 
